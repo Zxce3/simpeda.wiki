@@ -58,13 +58,14 @@ The worker runs monitors, sends alerts and deletes old data. Without it nothing 
 ## 6. Add your first server
 
 1. **Settings → Add server**, type a name, press **Create**.
-2. Copy the two commands shown. The token appears **once**.
-3. Run them on the server you want to watch:
+2. Copy the command shown. The token appears **once**.
+3. Run it as root on the server you want to watch:
 
 ```bash
-curl -fsSL http://YOUR-DASHBOARD:8000/download/agent -o simpeda.php
-php simpeda.php agent --url=http://YOUR-DASHBOARD:8000 --token=spk_...
+curl -fsSL http://YOUR-DASHBOARD:8000/install/agent.sh | sudo bash -s -- --token spk_...
 ```
+
+The script installs PHP if needed, tests the token and starts a service. No database is installed on that server. Not on systemd or no root? Use the manual commands from [Agents](Agents#without-systemd-or-root).
 
 Within seconds the server shows up as **online** on the dashboard. History charts fill in after the first minute. Details: [Agents](Agents).
 

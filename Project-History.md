@@ -1,12 +1,12 @@
 # Project History
 
-How SIMPEDA went from a single status script to a multi-server monitor, told from the commit history. 111 commits on `master` so far.
+How SIMPEDA went from a single status script to a multi-server monitor, told from the commit history. 115 commits on `master` so far.
 
 | Era | When | Commits | In one line |
 | --- | --- | --- | --- |
 | [1. First script](#1-first-script) | Oct 2023 – Jun 2024 | 14 | One `index.php` that prints server info |
 | [2. V2 and PocketBase](#2-v2-and-pocketbase) | Jan 10 – 22, 2025 | 62 | Build script, PocketBase, login, CI releases, restructure |
-| [3. Overhaul](#3-the-overhaul-pr-2) | Nov 21, 2026 | 35 | Security fixes, CLI install, agents, history, monitors, alerts, new UI |
+| [3. Overhaul](#3-the-overhaul-pr-2) | Nov 21, 2026 | 39 | Security fixes, CLI install, agents, history, monitors, alerts, new UI, agent installer script |
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ State at the end of this era: a single-host dashboard with login, PocketBase ins
 
 ## 3. The overhaul (PR #2)
 
-**Nov 21, 2026 · 31 commits in [PR #2](https://github.com/Zxce3/simpeda/pull/2), then a few more.** Started as a build-system audit and grew into a rebuild. In order:
+**Nov 21, 2026 · 31 commits in [PR #2](https://github.com/Zxce3/simpeda/pull/2), then follow-ups ([PR #3](https://github.com/Zxce3/simpeda/pull/3), [PR #4](https://github.com/Zxce3/simpeda/pull/4)).** Started as a build-system audit and grew into a rebuild. In order:
 
 ### Build, CI and tooling
 | Commit | Change |
@@ -97,6 +97,15 @@ State at the end of this era: a single-host dashboard with login, PocketBase ins
 ### Docs and after
 `08ecea0` README rewrite with screenshots, `8ce9d0a` logo restored, `b082cec` architecture flowchart, [PR #3](https://github.com/Zxce3/simpeda/pull/3) (ImgBot) compressed the screenshots. Repository description and topics were updated and this wiki was written.
 
+### Agent installer ([PR #4](https://github.com/Zxce3/simpeda/pull/4))
+| Commit | Change |
+| --- | --- |
+| `418ff9f` | `/install/agent.sh`: one-line bash installer that installs PHP if needed, tests the token, and creates a hardened systemd service. The script lives in `src/agent-install.sh` and `build.php` embeds it. Also adds `SIMPEDA_PB_PORT` and the agent env vars `SIMPEDA_URL` and `SIMPEDA_INTERVAL` |
+| `8e20e3a` | End-to-end checks for the installer (bad token, root check, env file mode, no database downloaded, update, uninstall). Tests moved to ports 18000/18090/18099 so they cannot clash with a dashboard on the same machine |
+| `d3693ea` | README documents the installer and the new settings |
+
+The agent never downloads or runs a database; only the dashboard host runs PocketBase.
+
 ### First run on GitHub
 The new workflows ran for the first time on PR #2: lint on PHP 8.2 to 8.5, PHPStan, build, smoke and e2e all passed. GitGuardian flagged the dummy password in `tests/smoke.sh`, which is only used against the stub PocketBase (a false positive).
 
@@ -107,6 +116,7 @@ The new workflows ran for the first time on PR #2: lint on PHP 8.2 to 8.5, PHPSt
 | Scope | One host | Many servers with agents |
 | Data | Live only | History (1h–7d), monitors, alerts |
 | Setup | Web installer | `php index.php install` |
+| Adding servers | n/a | One-line `curl … | sudo bash` agent installer |
 | PHP | 8.0 | 8.2+ |
 | PocketBase | 0.24.2 | 0.40.6 |
 | Auth | Cookie trusted without verification | Verified against PocketBase, CSRF tokens |

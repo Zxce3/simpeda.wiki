@@ -15,7 +15,7 @@ Expected. Installing is done from the command line: `php index.php install`. See
 | `Failed to download Pocketbase` | Server needs outbound HTTPS to github.com. Check `allow_url_fopen=On`. |
 | `checksum verification failed` | The download was corrupted or tampered with. Try again. |
 | `Failed to extract Pocketbase` | Install `unzip`. |
-| `Failed to start Pocketbase during installation` | Port 8090 busy, `exec()` disabled, or the folder is not writable. Check `pocketbase.log`. |
+| `Failed to start Pocketbase during installation` | Port 8090 busy (set `SIMPEDA_PB_PORT` to another port), `exec()` disabled, or the folder is not writable. Check `pocketbase.log`. |
 | `PocketBase is already installed` | `pocketbase/pb_data` exists. Use `migrate` instead. |
 
 ## Server shows Offline
@@ -26,6 +26,22 @@ Expected. Installing is done from the command line: `php index.php install`. See
 - `Could not resolve host` or timeout: DNS or firewall. The agent needs outbound HTTPS only.
 - HTTP 401 behind Apache: the `Authorization` header may be stripped. Add `CGIPassAuthorization On`, or the app also accepts `X-Agent-Token`.
 - Clock skew does not matter. The dashboard uses its own clock.
+
+## Agent installer problems
+
+| Message | Fix |
+| --- | --- |
+| `run this as root` | Use `sudo`, or add `--no-service` for a user-level install. |
+| `a token is required` | Add `--token spk_...` (or set `SIMPEDA_AGENT_TOKEN`). |
+| `dashboard URL missing or invalid` | Pass `--url https://your-dashboard` (happens when the script was saved from an unusual host name). |
+| `could not download the agent` | The server cannot reach your dashboard over HTTPS. Check DNS, firewall and certificates. |
+| `the test report failed` | Read the line above it: `HTTP 401` means a wrong or rotated token. Nothing was started. |
+| `no supported package manager found` | Install PHP 8.2+ with the curl extension yourself, then run the script again. |
+| `PHP 8.2+ with the curl extension is required` | Your distribution ships an older PHP. Add a newer one (for example the Sury repo on Debian or Remi on RHEL) and re-run. |
+| `systemd was not found` | Use `--no-service` and start the agent your own way. |
+| `the service did not start` | `journalctl -u simpeda-agent` shows why. |
+
+The installer is safe to re-run. It overwrites the settings and restarts the service.
 
 ## Charts are empty
 

@@ -19,6 +19,7 @@
 | Database | PocketBase listens on `127.0.0.1`. All collections are superuser-only. |
 | Downloads | The PocketBase archive is verified against the release checksums. |
 | Secrets in the UI | Webhook URLs and bot tokens are shown as `********`. |
+| Agent installer | Tests the token before starting anything, keeps it in a 0600 env file (not in `ps`), runs the service as an unprivileged user with systemd sandboxing. |
 | Public page | Only coarse data for servers and monitors you mark public. |
 | Data you collect | No process lists, command lines, logs or users are collected. |
 
@@ -32,6 +33,7 @@
 
 ## Known limits
 
+- `curl … | sudo bash` runs a script from your dashboard as root. It is your own server, but read it first (`curl -fsSL https://dash.example.com/install/agent.sh | less`) and only serve the dashboard over HTTPS, or anyone on the network path could change it.
 - The admin has full access: there are no roles or read-only users.
 - A compromised monitored server holds its agent token, so it can send fake metrics for itself (not for others).
 - Monitors run from the worker host and may reach private networks. Only admins can create them.

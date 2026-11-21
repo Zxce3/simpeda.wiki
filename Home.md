@@ -29,7 +29,7 @@ Self-hosted server monitoring in one PHP file. Watch many servers, see history, 
 
 - **Dashboard** with CPU, memory, disk, network, load, uptime and traffic for every server.
 - **History charts** over 1h, 6h, 24h and 7d.
-- **Agents**: one command on any Linux box, one token per server.
+- **Agents**: one command on any Linux box (installs PHP and a service for you), one token per server, no database on the agent.
 - **Monitors**: HTTP(S), TCP and ping checks with latency and uptime.
 - **Alerts** to Discord, Telegram or any webhook, with recovery notices.
 - **Public status page**, opt-in, only shows what you mark public.

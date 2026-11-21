@@ -9,6 +9,12 @@ Same idea (agents, dashboard, monitors, alerts, status page) but much smaller: P
 **Does it run on Windows or macOS?**
 The agent reads `/proc`, so monitored servers must be Linux. The dashboard host is Linux in practice (it starts the PocketBase Linux binary).
 
+**Does the agent need a database?**
+No. The agent is one small PHP file that reads `/proc` and posts to your dashboard. Only the dashboard host runs PocketBase, one database for every agent.
+
+**How do I install an agent?**
+Run the one-liner from **Settings → Add server** as root on that server. See [Agents](Agents).
+
 **What does the agent cost?**
 A PHP process, a few MB of memory, one small HTTPS request every 5 seconds. Raise `--interval` to lower it.
 

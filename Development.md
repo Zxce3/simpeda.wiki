@@ -17,6 +17,7 @@ Needs PHP 8.2+, `curl`, `unzip`, and (for the e2e test) network access.
 | `php build.php build` | Build `build/index.php` |
 | `php build.php serve 8000` | Build, rebuild on change, serve on `localhost:8000` |
 | `composer lint` | `php -l` on every PHP file |
+| `shellcheck src/agent-install.sh` | Lint the agent installer |
 | `composer analyse` | PHPStan (level 1) |
 | `composer test` | Smoke tests (fast, stub PocketBase) |
 | `composer test:e2e` | End-to-end test with real PocketBase (~2 min) |
@@ -26,9 +27,9 @@ To try the app by hand: build, copy `build/index.php` to a scratch folder, run `
 
 ## Tests
 
-**`tests/smoke.sh`** builds the app and runs it against `tests/stub_pocketbase.php` (a tiny fake PocketBase). It checks anonymous and forged-cookie access, login with special-character passwords, CSRF, remember-me cookies, token revocation, logout, 404s and redirects. It refuses to run if ports 8000 or 8090 are busy.
+**`tests/smoke.sh`** builds the app and runs it against `tests/stub_pocketbase.php` (a tiny fake PocketBase). It checks anonymous and forged-cookie access, login with special-character passwords, CSRF, remember-me cookies, token revocation, logout, 404s and redirects. It refuses to run if its ports (18000 and 18090) are busy.
 
-**`tests/e2e.sh`** uses the real, pinned PocketBase. It covers the CLI installer, schema, login, agents, history, monitors, the worker, webhook alerts and recovery, the public page (including that it leaks nothing), CSP, `migrate`, and cascade delete. Needs ports 8000, 8090 and 8099 free.
+**`tests/e2e.sh`** uses the real, pinned PocketBase. It covers the CLI installer, the agent installer script, schema, login, agents, history, monitors, the worker, webhook alerts and recovery, the public page (including that it leaks nothing), CSP, `migrate`, and cascade delete. Needs ports 18000, 18090 and 18099 free (override with `SIMPEDA_TEST_APP_PORT`, `SIMPEDA_TEST_PB_PORT`, `SIMPEDA_TEST_HOOK_PORT`). They are not the default ports on purpose, so the tests never touch a dashboard you run on the same machine.
 
 Stop any local dev instance before running the tests.
 

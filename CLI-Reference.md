@@ -57,7 +57,15 @@ Errors are logged to stderr and the loop continues. Needs `pocketbase/service.js
 php index.php agent --url=URL --token=TOKEN [--interval=5] [--once]
 ```
 
-See [Agents](Agents) for details.
+See [Agents](Agents) for details. `--url`, `--token` and `--interval` can also come from the environment variables `SIMPEDA_URL`, `SIMPEDA_AGENT_TOKEN` and `SIMPEDA_INTERVAL`. Most people use the [installer script](Agents#add-a-server) instead of running this by hand.
+
+## Installer script
+
+```bash
+curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --token spk_...
+```
+
+Served by the dashboard. Installs and starts the agent as a systemd service. Options: `--token --url --interval --dir --user --no-service --no-deps --update --uninstall`. See [Agents](Agents#installer-options).
 
 ## Other entry points
 

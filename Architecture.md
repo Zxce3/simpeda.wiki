@@ -32,7 +32,8 @@ flowchart LR
 | **index.php** | The app. Serves the UI, the JSON API and the agent download. Also contains the CLI (`install`, `migrate`, `worker`, `agent`). |
 | **PocketBase** | Stores everything. Listens on `127.0.0.1` only. The app starts it when needed. |
 | **Worker** | CLI loop: monitors, alert rules, pruning. |
-| **Agent** | CLI loop on each server: collect from `/proc`, post. |
+| **Agent** | CLI loop on each server: collect from `/proc`, post. No database. |
+| **Agent installer** | A bash script served at `/install/agent.sh` (source: `src/agent-install.sh`, embedded into `index.php` at build time). |
 
 Only the app talks to PocketBase. Browsers and agents never do.
 
@@ -86,6 +87,7 @@ Indexes: `metrics(server, ts)`, `metrics(ts)`, `monitor_results(monitor, ts)`, `
 - Inline HTML, CSS and JS keep their line breaks, so a `//` comment can never swallow code.
 - No timestamp is added: the same sources give the same file.
 - The header defines `SIMPEDA_VERSION` and starts the session (not in CLI mode).
+- `src/agent-install.sh` is embedded into `agentInstallScript()`, so it can be linted with `shellcheck` and still ship inside the single file.
 
 **Important rule:** `src/api.php` runs first and handles the request or CLI command at its end. Files after it may only declare functions and classes. A top-level `const` or `define()` there would not exist yet.
 
@@ -104,6 +106,7 @@ src/lib/helper.php        page router, security headers
 src/lib/css_style.php     all CSS
 src/lib/js_script.php     all JavaScript (pages, charts)
 src/lib/SystemInformation.php   legacy single-host snapshot
+src/agent-install.sh      bash installer for agents (embedded by build.php)
 src/components/           layout (header, body)
 src/pages/                dashboard, server, monitors, settings, status, login, install, 404
 ```

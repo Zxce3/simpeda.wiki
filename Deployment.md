@@ -61,6 +61,10 @@ Agents send their token in the `Authorization: Bearer` header. If your setup str
 
 Use HTTPS. Logins, CSRF tokens and agent tokens travel in requests. The auth cookie is marked `Secure`, so login only persists over HTTPS (browsers also allow it on `localhost`).
 
+## Port conflicts
+
+PocketBase listens on `127.0.0.1:8090`. If that port is taken, set `SIMPEDA_PB_PORT=8091` (or any port from 1024) for **both** the web app and the worker, and use the same value when you run `install` and `migrate`.
+
 ## PHP settings
 
 The app starts PocketBase itself with `exec()`, and `install` downloads with `file_get_contents()`. Make sure PHP-FPM allows:
@@ -96,6 +100,16 @@ systemctl enable --now simpeda-worker
 
 ### Agent (on each monitored server)
 
+Use the installer. It creates and enables the service for you:
+
+```bash
+curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --token spk_...
+```
+
+See [Agents](Agents) for options, updating and removing. The agent only needs outbound HTTPS to the dashboard. No inbound ports, no database.
+
+If you prefer to write the unit yourself:
+
 ```ini
 # /etc/systemd/system/simpeda-agent.service
 [Unit]
@@ -111,8 +125,6 @@ RestartSec=5
 WantedBy=multi-user.target
 ```
 
-The agent only needs outbound HTTPS to the dashboard. No inbound ports.
-
 ## Installing as the right user
 
 Run `php index.php install` as the same user the web app runs as (for example `sudo -u www-data php index.php install`). Otherwise file permissions in `pocketbase/` will not match.
@@ -122,7 +134,7 @@ Run `php index.php install` as the same user the web app runs as (for example `s
 1. Replace `index.php` with the new version.
 2. Run `php index.php migrate` (asks for the admin email and password). It is safe to repeat.
 3. Restart the worker: `systemctl restart simpeda-worker`.
-4. Re-download the agent on servers if you want the new agent features (`/download/agent`). Old agents keep working as long as the report format is unchanged.
+4. Update agents if you want the new agent features: `curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --update`. Old agents keep working as long as the report format is unchanged.
 
 ## Backups
 
@@ -142,6 +154,6 @@ Per server: about 1,440 history rows per day (one per minute), kept 7 days by de
 - [ ] HTTPS on
 - [ ] `/pocketbase/` blocked (test: `curl -I https://dash.example.com/pocketbase/service.json` must not return 200)
 - [ ] worker running as a service
-- [ ] agents running as services
+- [ ] agents installed with the installer (running as services)
 - [ ] a notification channel configured and tested
 - [ ] backups scheduled

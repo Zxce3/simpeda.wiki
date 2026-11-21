@@ -129,6 +129,7 @@ Monitor fields: `name`, `type` (`http`/`tcp`/`ping`), `target`, `interval` (10-8
 | Path | Purpose |
 | --- | --- |
 | `GET /download/agent` | The agent (this same PHP file), no login |
+| `GET /install/agent.sh` | The bash installer for agents, no login. The dashboard URL is filled in from the request |
 | `GET /?api=1` | Legacy single-host snapshot, login required |
 
 ## Example: create a server with curl

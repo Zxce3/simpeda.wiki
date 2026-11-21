@@ -5,22 +5,71 @@ An agent is a small loop that reads `/proc` on a server and posts the numbers to
 ## Add a server
 
 1. **Settings → Add server**. Give it a name. Optional: country code (shows a flag), note, public.
-2. The dialog shows the token **once**. Copy the commands:
+2. The dialog shows the token **once**, with this command. Run it as root on the server:
+
+```bash
+curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --token spk_...
+```
+
+Requirements on that server: Linux and root access. PHP is installed for you if it is missing. No inbound ports.
+
+### What the installer does
+
+1. Checks for PHP 8.2+ with `curl`. If missing it installs it (apt, dnf/yum, apk or zypper).
+2. Downloads the agent from your dashboard (`/download/agent`) and checks it is valid PHP.
+3. **Sends one test report** with your token. If that fails it stops and starts nothing.
+4. Saves the settings in `/etc/simpeda-agent.env` (mode 0600), so the token never appears in the process list.
+5. Creates a `simpeda` system user and a hardened systemd service `simpeda-agent` (`NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`), then enables and starts it.
+
+The agent is one small PHP file. It does **not** download or run a database. All data is stored in the dashboard's PocketBase, one database for every agent.
+
+To read the script before running it: `curl -fsSL https://dash.example.com/install/agent.sh | less`
+
+### Installer options
+
+Pass them after `--`: `... | sudo bash -s -- --token spk_... --interval 10`
+
+| Option | Meaning |
+| --- | --- |
+| `--token TOKEN` | Server token (or set `SIMPEDA_AGENT_TOKEN`) |
+| `--url URL` | Dashboard address. Default: the address you downloaded the script from |
+| `--interval N` | Seconds between reports (default 5) |
+| `--dir PATH` | Install folder (default `/opt/simpeda`) |
+| `--user NAME` | User the service runs as (default `simpeda`) |
+| `--no-service` | Install and test only, no systemd service (no root needed) |
+| `--no-deps` | Do not install PHP, fail if it is missing |
+| `--update` | Download the latest agent and restart the service |
+| `--uninstall` | Stop and remove the service and files (the `simpeda` user stays) |
+
+Day to day:
+
+```bash
+systemctl status simpeda-agent
+journalctl -u simpeda-agent -f
+curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --update
+curl -fsSL https://dash.example.com/install/agent.sh | sudo bash -s -- --uninstall
+```
+
+### Without systemd or root
+
+Run the agent by hand instead:
 
 ```bash
 curl -fsSL https://dash.example.com/download/agent -o simpeda.php
 php simpeda.php agent --url=https://dash.example.com --token=spk_...
 ```
 
-Requirements on that server: Linux, PHP 8.2+ with `curl`. Nothing else. No inbound ports.
+Requirements: PHP 8.2+ with `curl`. Add `--once` to test one report.
 
-## Options
+## Agent options
+
+These are for `php simpeda.php agent` (the installer sets them through the env file).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--url=URL` | required | Dashboard address (`http://` or `https://`) |
+| `--url=URL` | required | Dashboard address (`http://` or `https://`). Or set `SIMPEDA_URL` |
 | `--token=TOKEN` | required | The server token. Or set `SIMPEDA_AGENT_TOKEN` |
-| `--interval=N` | `5` | Seconds between reports (minimum 1) |
+| `--interval=N` | `5` | Seconds between reports (minimum 1). Or set `SIMPEDA_INTERVAL` |
 | `--once` | off | Send one report, print the result, exit |
 
 Test first with `--once`. It prints `Reported OK` and exits 0, or prints the reason and exits 1.
@@ -50,9 +99,9 @@ It does **not** send process lists, command lines, logs, users or IP addresses.
 - Saves one history row per server per minute (see [Configuration](Configuration)).
 - A server counts as **online** if its last report is under 45 seconds old.
 
-## Keep it running
+## Keep it running by hand
 
-systemd unit (also shown in the Add server dialog):
+The installer does this for you. If you installed manually, use this systemd unit (also shown in the Add server dialog):
 
 ```ini
 [Unit]
@@ -78,7 +127,7 @@ Without systemd: `nohup php simpeda.php agent --url=... --token=... >agent.log 2
 
 ## Rotate or revoke a token
 
-- **Settings → New token** creates a new token. The old one stops working immediately. Update the agent.
+- **Settings → New token** creates a new token. The old one stops working immediately. Re-run the installer with the new token (it overwrites the old settings).
 - **Settings → Delete** removes the server and all its history.
 
 Tokens are stored only as SHA-256 hashes. The dashboard cannot show an old token again.
